@@ -24,7 +24,7 @@ app.use((req, res, next) => {
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://cdn.socket.io; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; img-src 'self' data:; media-src 'self' blob:");
   next();
 });
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
+app.use(express.static(__dirname, { extensions: ['html'], index: 'index.html' }));
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'Akash Sharing Portal V2' }));
 
 function timingSafeEqualText(a, b) {
@@ -42,7 +42,7 @@ function validAdmin(req) {
   if (!expires || !mac || Number(expires) < Date.now()) return false;
   return timingSafeEqualText(sign(expires), mac);
 }
-app.get('/admin', (_req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+app.get('/admin', (_req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.post('/admin/login', (req, res) => {
   if (!allowedAttempt('admin:' + (req.ip || req.socket.remoteAddress || 'unknown'))) return res.status(429).json({ ok: false, error: 'অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে চেষ্টা করুন।' });
   if (!ADMIN_PASSWORD || !SESSION_SECRET) return res.status(503).json({ ok: false, error: 'হোস্টিংয়ে ADMIN_PASSWORD ও SESSION_SECRET সেট করা হয়নি।' });
