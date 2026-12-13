@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Akash Sharing Portal V2</title><link rel="stylesheet" href="/style.css">
+</head>
+<body><main class="wrap">
+<header><div class="mark">A</div><div><h1>Akash Sharing Portal</h1><p>V2 · অনুমতি-ভিত্তিক ফোন শেয়ারিং</p></div></header>
+<section class="notice"><b>গোপনীয়তা ও সম্মতি</b><p>ক্যামেরা, মাইক্রোফোন, স্ক্রিন বা লোকেশন নিজে থেকে চালু হয় না। প্রতিটি শেয়ার আলাদা করে চালু করতে হবে এবং ব্রাউজারের অনুমতি দিতে হবে। রুম কোড শুধু বিশ্বস্ত ব্যক্তিকে দিন।</p></section>
+<section class="panel"><h2>১. রুম তৈরি করুন</h2><p>যে ফোনে রুম খুলবেন, এখানে চাপ দিন।</p><button id="create">নতুন রুম তৈরি</button><div id="roomInfo" class="room hidden"></div></section>
+<section class="panel"><h2>২. অন্য ফোন যুক্ত করুন</h2><div class="join"><input id="code" maxlength="8" autocomplete="off" placeholder="৮ অক্ষরের রুম কোড" aria-label="রুম কোড"><button id="join">যোগ দিন</button></div></section>
+<section class="panel"><h2>৩. নিজের অনুমতিতে শেয়ার করুন</h2><p class="muted">যে ফোন থেকে শেয়ার করবেন, সেই ফোনেই বোতাম চাপুন।</p>
+<div class="controls"><button id="front" disabled>সামনের ক্যামেরা</button><button id="back" disabled>পেছনের ক্যামেরা</button><button id="mic" disabled>মাইক্রোফোন</button><button id="screen" disabled>স্ক্রিন শেয়ার</button><button id="location" disabled>লোকেশন শেয়ার</button><button id="stop" class="secondary" disabled>সব শেয়ার বন্ধ</button></div>
+<p id="status" role="status">এখনো কোনো রুমে যুক্ত হননি।</p><p id="localLocation" class="muted"></p></section>
+<section class="panel"><h2>অন্য ফোনের লাইভ ভিডিও</h2><video id="remoteVideo" autoplay playsinline controls></video><p id="remoteLocation" class="muted">অন্য ফোন লোকেশন শেয়ার করেনি।</p></section>
+<section class="panel"><h2>নিরাপত্তা</h2><ul><li>সর্বোচ্চ দুইটি ফোন একটি রুমে যুক্ত হতে পারে।</li><li>কোনো গোপন ক্যামেরা, রেকর্ডিং বা রিমোট কন্ট্রোল নেই।</li><li>শেয়ার বন্ধ করতে “সব শেয়ার বন্ধ” চাপুন অথবা রুম ছেড়ে দিন।</li><li>লোকেশন কেবল আলাদা বোতাম চাপার পর পাঠানো হয়।</li></ul></section>
+<button id="leave" class="secondary" disabled>রুম ছেড়ে দিন</button>
+<footer>Akash Sharing Portal V2 · WebRTC · সম্মতি ছাড়া কোনো অ্যাক্সেস নয়</footer>
+</main><script src="/socket.io/socket.io.js"></script><script src="/app.js"></script></body></html>
