@@ -83,16 +83,28 @@ async function stopAll() {
   }
   $('localLocation').textContent=''; status('এই ফোনের সব মিডিয়া শেয়ার বন্ধ করা হয়েছে।');
 }
-$('create').onclick=()=>socket.emit('room:create',{},async r=>{
-  if(!r?.ok)return status('রুম তৈরি করা যায়নি।');
-  roomCode=r.code; joined=true; controls(true); await ensurePeer();
-  $('roomInfo').classList.remove('hidden'); $('roomInfo').textContent='রুম কোড: '+roomCode;
-  status('রুম তৈরি হয়েছে। অন্য ফোনে কোড দিয়ে যোগ দিন।');
-});
-$('join').onclick=()=>socket.emit('room:join',{code:$('code').value.trim().toUpperCase()},async r=>{
-  if(!r?.ok)return status(r?.error||'রুমে যোগ দেওয়া যায়নি।');
-  roomCode=$('code').value.trim().toUpperCase(); joined=true; controls(true); await ensurePeer(); status('রুমে যুক্ত হয়েছেন। অন্য ফোনের শেয়ার অপেক্ষা করুন।');
-});
+$('create').onclick=()=>{
+  if(!socket.connected) return status('সার্ভারের সাথে সংযোগ নেই। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+  status('রুম তৈরি হচ্ছে…');
+  socket.timeout(10000).emit('room:create',{},async(err,r)=>{
+    if(err) return status('সার্ভার থেকে উত্তর আসেনি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+    if(!r?.ok)return status('রুম তৈরি করা যায়নি।');
+    roomCode=r.code; joined=true; controls(true); await ensurePeer();
+    $('roomInfo').classList.remove('hidden'); $('roomInfo').textContent='রুম কোড: '+roomCode;
+    status('রুম তৈরি হয়েছে। অন্য ফোনে কোড দিয়ে যোগ দিন।');
+  });
+};
+$('join').onclick=()=>{
+  if(!socket.connected) return status('সার্ভারের সাথে সংযোগ নেই। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+  const code=$('code').value.trim().toUpperCase();
+  if(code.length!==8) return status('৮ অক্ষরের রুম কোড লিখুন।');
+  status('রুমে যুক্ত হওয়ার চেষ্টা চলছে…');
+  socket.timeout(10000).emit('room:join',{code},async(err,r)=>{
+    if(err) return status('সার্ভার থেকে উত্তর আসেনি। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+    if(!r?.ok)return status(r?.error||'রুমে যোগ দেওয়া যায়নি।');
+    roomCode=code; joined=true; controls(true); await ensurePeer(); status('রুমে যুক্ত হয়েছেন। অন্য ফোনের শেয়ার অপেক্ষা করুন।');
+  });
+};
 $('front').onclick=()=>camera('user'); $('back').onclick=()=>camera('environment');
 $('mic').onclick=startMic; $('screen').onclick=startScreen; $('location').onclick=shareLocation; $('stop').onclick=stopAll;
 $('leave').onclick=async()=>{
@@ -136,5 +148,12 @@ socket.on('peer:ready',async(info={})=>{
   finally { makingOffer=false; }
 });
 socket.on('peer:left',()=>{ if(pc){pc.close();pc=null;} pendingCandidates=[]; remoteVideo.srcObject=null; $('remoteLocation').textContent='অন্য ফোন রুম ছেড়েছে।'; status('অন্য অংশগ্রহণকারী রুম ছেড়েছেন। নতুন ফোন যুক্ত হলে আবার সংযোগ হবে।'); });
-socket.on('connect_error',()=>status('সার্ভারের সাথে সংযোগ হচ্ছে না।'));
+socket.on('connect',()=>{
+  if(!joined) status('সার্ভারের সাথে সংযোগ হয়েছে। রুম কোড দিয়ে যোগ দিন।');
+});
+socket.on('disconnect',()=>{
+  if(joined){ joined=false; controls(false); if(pc){pc.close();pc=null;} pendingCandidates=[]; }
+  status('সার্ভারের সংযোগ বিচ্ছিন্ন হয়েছে। পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+});
+socket.on('connect_error',()=>status('সার্ভারের সাথে সংযোগ হচ্ছে না। ইন্টারনেট বা সার্ভার পরীক্ষা করুন।'));
 if(!navigator.mediaDevices)status('HTTPS-এ আধুনিক Chrome ব্যবহার করুন।');
