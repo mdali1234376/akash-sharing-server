@@ -56,10 +56,20 @@ async function camera(facing) {
       localStream.removeTrack(track);
       track.stop();
     }
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { exact: facing } },
-      audio: false
-    });
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { exact: facing } },
+        audio: false
+      });
+    } catch (firstError) {
+      // Some Android camera drivers reject exact facingMode; retry with a preference.
+      if (firstError.name !== 'OverconstrainedError' && firstError.name !== 'NotFoundError') throw firstError;
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facing } },
+        audio: false
+      });
+    }
     const track = stream.getVideoTracks()[0];
     if (!track) throw new Error('ক্যামেরার ভিডিও পাওয়া যায়নি');
     if (videoSender) await videoSender.replaceTrack(track);
