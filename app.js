@@ -48,10 +48,33 @@ async function addStream(stream) {
 async function camera(facing) {
   if (!joined) return;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:facing } }, audio:false });
-    await addStream(stream);
+    await ensurePeer();
+    // Android phones often cannot open the second camera while the first
+    // camera track is still active. Stop the current video track first.
+    const videoSender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+    for (const track of localStream.getVideoTracks()) {
+      localStream.removeTrack(track);
+      track.stop();
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { exact: facing } },
+      audio: false
+    });
+    const track = stream.getVideoTracks()[0];
+    if (!track) throw new Error('ক্যামেরার ভিডিও পাওয়া যায়নি');
+    if (videoSender) await videoSender.replaceTrack(track);
+    else pc.addTrack(track, localStream);
+    localStream.addTrack(track);
+    track.onended = () => {
+      localStream.removeTrack(track);
+      const sender = pc?.getSenders().find(s => s.track === track);
+      if (sender) sender.replaceTrack(null).catch(() => {});
+      status('ক্যামেরা শেয়ার বন্ধ হয়েছে।');
+    };
     status(facing === 'user' ? 'সামনের ক্যামেরা শেয়ার হচ্ছে।' : 'পেছনের ক্যামেরা শেয়ার হচ্ছে।');
-  } catch(e) { status('ক্যামেরা চালু হয়নি: ' + e.message); }
+  } catch(e) {
+    status('ক্যামেরা চালু হয়নি: ' + (e.name === 'OverconstrainedError' ? 'এই ক্যামেরাটি পাওয়া যায়নি।' : e.message));
+  }
 }
 async function startMic() {
   if (!joined) return;
