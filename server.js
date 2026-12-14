@@ -137,9 +137,10 @@ io.on('connection', socket => {
     if (invite.ownerId === socket.id) return reply({ ok: false, error: 'Open this link on the other phone.' });
     if (!io.sockets.sockets.has(invite.ownerId)) { closeInvite(token, 'owner-offline'); return reply({ ok: false, error: 'The first phone is offline. Ask it to create a new link.' }); }
     if (invite.guestId && invite.guestId !== socket.id) return reply({ ok: false, error: 'A request is already waiting.' });
-    invite.guestId = socket.id; invite.status = 'pending'; socket.data.pendingInvite = token;
-    io.to(invite.ownerId).emit('invite:incoming', { requestId: token });
-    reply({ ok: true, waiting: true });
+    invite.guestId = socket.id; invite.status = 'accepted';
+    pairPhones(invite); invites.delete(token);
+    delete socket.data.pendingInvite; delete io.sockets.sockets.get(invite.ownerId).data.inviteToken;
+    reply({ ok: true, connected: true });
   });
   socket.on('invite:approve', (data, callback) => {
     const reply = typeof callback === 'function' ? callback : () => {};
