@@ -55,7 +55,7 @@ $('createLink').onclick=()=>{
  status('Creating a secure link…');
  socket.timeout(10000).emit('invite:create',{},(err,r)=>{
   if(err||!r?.ok)return status(r?.error||'Could not create link.');
-  showInvite(r.link);status('Link ready. It expires in 10 minutes and requires your approval.');
+  showInvite(r.link);status('Link ready. It expires in 10 minutes. The invited person must tap Allow & Connect.');
  });
 };
 $('approve').onclick=()=>socket.timeout(10000).emit('invite:approve',{requestId:window.pendingRequest},(err,r)=>{if(err||!r?.ok)return status(r?.error||'Could not approve request.');$('requestPanel').classList.add('hidden');status('Request approved. Connecting…');});
