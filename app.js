@@ -59,7 +59,7 @@ $('createLink').onclick=()=>{
  });
 };
 $('approve').onclick=()=>socket.timeout(10000).emit('invite:approve',{requestId:window.pendingRequest},(err,r)=>{if(err||!r?.ok)return status(r?.error||'Could not approve request.');$('requestPanel').classList.add('hidden');status('Request approved. Connecting…');});
-$('deny').onclick=()=>socket.emit('invite:deny',{requestId:window.pendingRequest},()=>{}),$('requestPanel').classList.add('hidden');
+$('deny').onclick=()=>{socket.emit('invite:deny',{requestId:window.pendingRequest},()=>{});$('requestPanel').classList.add('hidden');};
 $('front').onclick=()=>camera('user');$('back').onclick=()=>camera('environment');
 $('mic').onclick=async()=>{if(!joined)return;try{await addMedia(await navigator.mediaDevices.getUserMedia({audio:true,video:false}));status('Microphone is sharing.');}catch(e){status('Microphone permission was not granted: '+e.message);}};
 $('screen').onclick=async()=>{if(!joined)return;try{await addMedia(await navigator.mediaDevices.getDisplayMedia({video:true,audio:false}));status('Screen sharing is active.');}catch{status('Screen sharing was cancelled or not allowed.');}};
@@ -70,15 +70,27 @@ socket.on('invite:incoming',d=>{window.pendingRequest=d.requestId;$('requestPane
 socket.on('invite:request-cancelled',()=>{$('requestPanel').classList.add('hidden');status('The connection request was cancelled.');});
 socket.on('invite:denied',()=>status('The connection request was not approved.'));
 socket.on('invite:closed',d=>{if(!joined)status(d.reason==='expired'?'This sharing link expired. Create a new one.':'The sharing link is no longer active.');});
-socket.on('invite:accepted',()=>{joined=true;controls(true);$('requestPanel').classList.add('hidden');status('Approved. The secure phone connection is starting.');});
+socket.on('invite:accepted',()=>{joined=true;controls(true);$('requestPanel').classList.add('hidden');status('The other phone accepted. The secure connection is starting.');});
 socket.on('peer:ready',async info=>{await ready();polite=String(socket.id)>String(info.peerId);status('Both phones are ready. Connecting…');if(String(socket.id)<String(info.peerId)&&pc.signalingState==='stable'){try{makingOffer=true;await pc.setLocalDescription();socket.emit('signal',{type:'description',payload:pc.localDescription});}catch(e){status('Could not start connection: '+e.message);}finally{makingOffer=false;}}});
 socket.on('signal',async m=>{if(!joined||!m)return;await ready();try{if(m.type==='description'){const d=m.payload;const readyOffer=!makingOffer&&(pc.signalingState==='stable'||pc.signalingState==='have-local-offer'&&d.type==='answer');const collision=d.type==='offer'&&!readyOffer;if(collision&&!polite)return;if(collision&&polite)await pc.setLocalDescription({type:'rollback'});await pc.setRemoteDescription(d);for(const c of pendingCandidates)await pc.addIceCandidate(c);pendingCandidates=[];if(d.type==='offer'){await pc.setLocalDescription();socket.emit('signal',{type:'description',payload:pc.localDescription});}}else if(m.type==='candidate'&&m.payload){if(!pc.remoteDescription)pendingCandidates.push(m.payload);else await pc.addIceCandidate(m.payload);}}catch(e){status('Connection error: '+e.message);}});
 socket.on('location:received',p=>{$('remoteLocation').textContent='Other phone shared location: '+p.latitude.toFixed(5)+', '+p.longitude.toFixed(5);});
 socket.on('peer:left',()=>{if(pc){pc.close();pc=null;}pendingCandidates=[];remoteVideo.srcObject=null;status('The other phone left the session.');});
 socket.on('connect',()=>{
- if(inviteToken){status('Requesting permission from the first phone…');socket.timeout(10000).emit('invite:request',{token:inviteToken},(err,r)=>{if(err||!r?.ok)status(r?.error||'No response from the first phone.');else status('Request sent. Wait for approval on the first phone.');});}
+ if(inviteToken)status('This private link is ready. Tap Allow & Connect to share camera and microphone.');
  else status('Connected to server. Create a link to invite the other phone.');
 });
+$('allowConnect').onclick=async()=>{
+ if(!inviteToken||!socket.connected)return status('The link or server connection is unavailable.');
+ $('allowConnect').disabled=true;status('Waiting for camera and microphone permission…');
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'}},audio:true});
+  localStream=stream;status('Permission granted. Connecting securely…');
+  socket.timeout(10000).emit('invite:request',{token:inviteToken},(err,r)=>{
+   if(err||!r?.ok){for(const t of stream.getTracks())t.stop();localStream=new MediaStream();$('allowConnect').disabled=false;status(r?.error||'Could not connect.');}
+   else status('Connected. Your camera and microphone are being shared. Tap Stop All Sharing to stop.');
+  });
+ }catch(e){$('allowConnect').disabled=false;status('Camera and microphone permission is required to connect: '+e.message);}
+};
 socket.on('disconnect',()=>{if(joined){joined=false;controls(false);if(pc){pc.close();pc=null;}}status('Server connection lost. Refresh this page to reconnect.');});
 socket.on('connect_error',()=>status('Cannot connect to the server. Check internet or server status.'));
 if(inviteToken){$('createPanel').classList.add('hidden');$('guestPanel').classList.remove('hidden');}
