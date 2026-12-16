@@ -32,3 +32,4 @@ socket.on('connect',()=>{if(role==='admin')status('Admin connected. Create a pri
 socket.on('connect_error',()=>{if(role==='admin')status('Admin session expired. Sign in again.');else status('Please sign in before connecting.');});
 if(role==='guest'){if(inviteToken){$('loginPanel').classList.remove('hidden');$('guestPanel').classList.add('hidden');}else{$('guestPanel').classList.add('hidden');}fetch('/companion/me').then(r=>{if(r.ok){$('loginPanel').classList.add('hidden');if(inviteToken)$('guestPanel').classList.remove('hidden');socket.connect();}}).catch(()=>{});}
 if(!navigator.mediaDevices)status('Use HTTPS and an up-to-date Chrome browser.');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
