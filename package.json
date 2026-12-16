@@ -1,10 +1,17 @@
 {
-  "name": "akash-sharing-portal-v2",
-  "version": "2.0.1",
+  "name": "akash-sharing-portal-v3",
+  "version": "3.0.0",
   "private": true,
-  "description": "Consent-first, two-phone WebRTC sharing portal",
+  "description": "Consent-first, authenticated two-phone WebRTC sharing portal",
   "main": "server.js",
-  "scripts": {"start": "node server.js"},
-  "engines": {"node": ">=18"},
-  "dependencies": {"express": "^4.21.2", "socket.io": "^4.8.1"}
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
 }
