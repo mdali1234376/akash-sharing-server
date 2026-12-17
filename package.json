@@ -1,8 +1,8 @@
 {
-  "name": "akash-sharing-portal-v2",
-  "version": "2.0.1",
+  "name": "akash-sharing-portal-v3",
+  "version": "3.0.0",
   "private": true,
-  "description": "Consent-first, two-phone WebRTC sharing portal",
+  "description": "Consent-first private phone sharing with invite links and owner approval",
   "main": "server.js",
   "scripts": {"start": "node server.js"},
   "engines": {"node": ">=18"},
