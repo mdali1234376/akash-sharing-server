@@ -1,7 +1,53 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akash Admin V3</title><link rel="stylesheet" href="/style.css"></head>
-<body><main class="wrap"><header><div class="mark">A</div><div><h1>Akash Admin V3</h1><p>Private administration dashboard</p></div></header>
-<section class="notice"><b>Administrator access</b><p>Sign in with the password configured in the Render environment. Never share this password.</p></section>
-<section class="panel" id="loginPanel"><h2>Admin login</h2><form id="loginForm"><input id="password" type="password" autocomplete="current-password" placeholder="Admin password" required><button type="submit">Sign in</button></form><p id="message" role="status"></p></section>
-<section class="panel hidden" id="dashboard"><h2>Server status</h2><div id="stats">Loading…</div><p><a href="/">Open sharing portal</a></p><button id="refresh" class="secondary">Refresh status</button> <button id="logout" class="secondary">Log out</button></section>
-<footer>Akash Sharing V3 · Admin</footer></main><script src="/admin.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1020">
+<title>Akash Admin V3</title>
+<link rel="stylesheet" href="/style.css?v=admin-redesign-3">
+</head>
+<body class="admin-page">
+<main class="admin-wrap">
+  <header class="admin-header">
+    <div class="admin-brand"><div class="admin-mark">A</div><div><p class="admin-eyebrow">PRIVATE CONTROL</p><h1>Akash Admin</h1><p class="admin-subtitle">Your sharing dashboard</p></div></div>
+    <span class="admin-version">V3</span>
+  </header>
+
+  <section class="admin-login admin-card" id="loginPanel">
+    <div class="admin-icon">⌁</div>
+    <p class="admin-eyebrow">ADMIN ACCESS</p>
+    <h2>Welcome back</h2>
+    <p class="admin-copy">Sign in to view your private server dashboard.</p>
+    <form id="loginForm">
+      <label for="password">Admin password</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      <button class="admin-primary" type="submit" id="loginButton">Sign in securely</button>
+    </form>
+    <p class="admin-message" id="message" role="status" aria-live="polite"></p>
+    <p class="admin-footnote">Your password stays private. Never share it.</p>
+  </section>
+
+  <section class="admin-dashboard hidden" id="dashboard">
+    <div class="admin-welcome"><div><p class="admin-eyebrow">OVERVIEW</p><h2>System status</h2><p class="admin-copy">A quick look at your sharing service.</p></div><span class="admin-live"><i></i> Live</span></div>
+    <div class="admin-status-card admin-card">
+      <div class="admin-status-symbol"><span></span></div>
+      <div><p class="admin-status-title">Server connection</p><p class="admin-status-value" id="serverState">Checking…</p></div>
+      <button class="admin-icon-button" id="refresh" type="button" aria-label="Refresh status" title="Refresh status">↻</button>
+    </div>
+    <div class="admin-metrics">
+      <article class="admin-metric admin-card"><span class="admin-metric-icon">▣</span><p>Active sessions</p><strong id="activeRooms">—</strong></article>
+      <article class="admin-metric admin-card"><span class="admin-metric-icon">⌁</span><p>Connected phones</p><strong id="connectedPhones">—</strong></article>
+      <article class="admin-metric admin-card"><span class="admin-metric-icon">◷</span><p>Pending approvals</p><strong id="pendingRequests">—</strong></article>
+      <article class="admin-metric admin-card"><span class="admin-metric-icon">↗</span><p>Active invite links</p><strong id="activeLinks">—</strong></article>
+    </div>
+    <div class="admin-card admin-uptime"><div><p class="admin-eyebrow">SERVER UPTIME</p><strong id="uptime">—</strong></div><span>Service running time</span></div>
+    <a class="admin-primary admin-open-link" href="/">Open sharing portal <span>→</span></a>
+    <button class="admin-logout" id="logout" type="button">Log out</button>
+    <p class="admin-updated" id="updated">Status not yet refreshed</p>
+  </section>
+  <footer class="admin-footer">AKASH SHARING <span>·</span> PRIVATE ADMIN</footer>
+</main>
+<script src="/admin.js?v=admin-redesign-3"></script>
+</body>
+</html>
